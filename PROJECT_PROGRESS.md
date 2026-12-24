@@ -29,7 +29,7 @@
 - [x] Git repo initialized, first commits made
 - [x] Published to GitHub
 - [x] VS Code Python + Ruff extensions installed
-- [ ] `.gitignore` ignores `.env` files (`.env/` only matches directories)
+- [x] `.gitignore` ignores `.env` files (verified with `git check-ignore`)
 - [ ] VS Code interpreter set to `backend/.venv/bin/python`
 - [ ] Answer review questions Q1–Q5
 
