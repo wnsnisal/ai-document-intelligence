@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 0 — Environment setup (finishing)
+**Current milestone:** 1 — FastAPI fundamentals (M0 review questions Q1–Q5 moved into the M1 review)
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
 ## Milestones
@@ -9,7 +9,7 @@
 | # | Milestone | Status |
 |---|---|---|
 | 0 | Environment setup (uv, venv, git, GitHub) | 🟡 In progress |
-| 1 | FastAPI fundamentals (health/echo endpoints, decorators, Pydantic basics) | ⬜ |
+| 1 | FastAPI fundamentals (health/echo endpoints, decorators, Pydantic basics) | 🟡 In progress |
 | 2 | Config + Postgres in Docker + SQLAlchemy + Alembic | ⬜ |
 | 3 | Document CRUD API | ⬜ |
 | 4 | PDF upload + text extraction | ⬜ |
@@ -31,7 +31,7 @@
 - [x] VS Code Python + Ruff extensions installed
 - [x] `.gitignore` ignores `.env` files (verified with `git check-ignore`)
 - [ ] VS Code interpreter set to `backend/.venv/bin/python`
-- [ ] Answer review questions Q1–Q5
+- [ ] Answer review questions Q1–Q5 (moved into the Milestone 1 review)
 
 ### Lessons learned
 - In uv 0.14, `uv init --app` creates a packaged `src/` layout by default; use `--no-package` for a flat app layout.
