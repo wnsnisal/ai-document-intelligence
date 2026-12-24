@@ -1,0 +1,4 @@
+__pychche__/
+.env
+.pytest_cache/
+.ruff_cache/
