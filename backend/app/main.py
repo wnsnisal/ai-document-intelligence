@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="AI Document Intelligence API")
+from app.core.config import settings
+
+app = FastAPI(title=settings.app_name)
 
 
 class EchoPayload(BaseModel):
