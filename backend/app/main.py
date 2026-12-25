@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI()
+app = FastAPI(title="AI Document Intelligence API")
 
 
 class EchoPayload(BaseModel):
@@ -20,11 +20,9 @@ async def health_check():
 
 
 @app.get("/greet/{name}")
-async def greet(name: str, verbose: bool = False):
-    if verbose:
-        return {"message": f"Hello, {name}!"}
-    else:
-        return {"message": f"Hello, {name}."}
+async def greet(name: str, excited: bool = False) -> dict[str, str]:
+    punchuation = "!" if excited else "."
+    return {"message": f"Hello, {name}{punchuation}"}
 
 
 @app.post("/echo")

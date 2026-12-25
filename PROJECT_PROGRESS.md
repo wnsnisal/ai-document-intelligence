@@ -1,15 +1,16 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 1 — FastAPI fundamentals (M0 review questions Q1–Q5 moved into the M1 review)
+**Current milestone:** 2 — Config + Postgres in Docker + SQLAlchemy + Alembic
+**Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
 ## Milestones
 
 | # | Milestone | Status |
 |---|---|---|
-| 0 | Environment setup (uv, venv, git, GitHub) | 🟡 In progress |
-| 1 | FastAPI fundamentals (health/echo endpoints, decorators, Pydantic basics) | 🟡 In progress |
+| 0 | Environment setup (uv, venv, git, GitHub) | ✅ Done |
+| 1 | FastAPI fundamentals (health/echo endpoints, decorators, Pydantic basics) | ✅ Done |
 | 2 | Config + Postgres in Docker + SQLAlchemy + Alembic | ⬜ |
 | 3 | Document CRUD API | ⬜ |
 | 4 | PDF upload + text extraction | ⬜ |
@@ -31,12 +32,27 @@
 - [x] VS Code Python + Ruff extensions installed
 - [x] `.gitignore` ignores `.env` files (verified with `git check-ignore`)
 - [ ] VS Code interpreter set to `backend/.venv/bin/python`
-- [ ] Answer review questions Q1–Q5 (moved into the Milestone 1 review)
+- [ ] ~~Review questions~~ → moved to end-of-project review
 
 ### Lessons learned
 - In uv 0.14, `uv init --app` creates a packaged `src/` layout by default; use `--no-package` for a flat app layout.
 - In `.gitignore`, a trailing `/` matches directories only.
 - Test ignore rules with `git check-ignore -v --no-index <path>`.
+
+## Milestone 1 — FastAPI fundamentals
+
+- [x] `app/main.py` with titled FastAPI app
+- [x] `GET /health`, `GET /greet/{name}?excited=`, `POST /echo` (Pydantic request/response models with `Field` constraints)
+- [x] All 8 manual test requests pass (200s and 422s)
+- [x] Ruff check + format pass
+
+### Lessons learned
+- FastAPI silently ignores unknown query params: a name mismatch (`verbose` vs `excited`) gives wrong results with no error. Param names are the API contract.
+- Return annotation (`-> Model`) = response model: validates, filters, documents output.
+
+## End-of-project review topics (Project 01)
+- M0: `.venv` vs `uv.lock`; `uv run`; extras (`fastapi[standard]`); `.python-version`; `__pycache__`
+- M1: decorators (desugared form); how FastAPI picks path/query/body; response models; blocking calls in `async def`; uvicorn vs FastAPI (ASGI)
 
 ## Decisions log
 - **pgvector instead of a separate vector DB:** one database, SQL joins, transactions, fewer services.
