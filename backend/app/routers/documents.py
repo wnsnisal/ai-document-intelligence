@@ -11,25 +11,26 @@ from fastapi import (
     UploadFile,
     status,
 )
-from sqlalchemy.orm import Session
 
-from app.db.session import get_db
 from app.models.document import Document, DocumentPage
+from app.routers.dependencies import DbSession
 from app.schemas.document import (
     DocumentCreate,
     DocumentPageRead,
     DocumentRead,
     DocumentUpdate,
 )
+from app.schemas.search import IndexResult
 from app.services import document as document_service
+from app.services import search as search_service
 from app.services.document import FileTooLargeError
+from app.services.embedding import EmbeddingError
 from app.services.pdf import InvalidPdfError
+from app.services.search import NoTextToIndexError
 
 MAX_INT = 2**31 - 1  # largest value a Postgres INTEGER can hold
 
 router = APIRouter(prefix="/documents", tags=["documents"])
-
-DbSession = Annotated[Session, Depends(get_db)]
 
 
 def get_document_or_404(
@@ -102,6 +103,22 @@ def list_document_pages(
 ) -> Sequence[DocumentPage]:
     """Return the extracted text, page by page."""
     return document_service.list_pages(db, document, limit, offset)
+
+
+@router.post("/{document_id}/index")
+def index_document(document: ExistingDocument, db: DbSession) -> IndexResult:
+    """Make the document searchable. Safe to repeat: it replaces the old index."""
+    try:
+        chunk_count = search_service.index_document(db, document)
+    except NoTextToIndexError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+    except EmbeddingError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
+        ) from exc
+    return IndexResult(document_id=document.id, chunk_count=chunk_count)
 
 
 @router.patch("/{document_id}", response_model=DocumentRead)

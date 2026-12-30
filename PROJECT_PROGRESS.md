@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 5 — Chunking + embeddings + pgvector
+**Current milestone:** 6 — Retrieval + LLM answering (RAG)
 **Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
@@ -14,7 +14,7 @@
 | 2 | Config + Postgres in Docker + SQLAlchemy + Alembic | ✅ Done |
 | 3 | Document CRUD API | ✅ Done |
 | 4 | PDF upload + text extraction | ✅ Done |
-| 5 | Chunking + embeddings + pgvector | ⬜ |
+| 5 | Chunking + embeddings + pgvector | ✅ Done |
 | 6 | Retrieval + LLM answering (RAG) | ⬜ |
 | 7 | Conversation history | ⬜ |
 | 8 | Testing with pytest | ⬜ |
@@ -105,6 +105,22 @@
 - The disk and the DB do not share a transaction: remove the file if the commit fails; delete the row before the file.
 - Scanned PDFs contain images, not text; reading them needs OCR (not supported yet).
 
+## Milestone 5 — Chunking + embeddings + pgvector ✅
+
+- [x] `chunking.py`: up to 1000 characters per chunk, 150 overlap, split per page
+- [x] `embedding.py`: Gemini `gemini-embedding-2`, 768 dimensions, batches of 50
+- [x] `document_chunks` table with a pgvector column; migration enables the `vector` extension
+- [x] `POST /documents/{id}/index` and `POST /search`
+- [x] Verified with a fake Gemini server and a throwaway Postgres container
+- [x] Verified with the real Gemini API on a sample PDF: English and Sinhala questions both found the right page
+
+### Lessons learned
+- Autogenerate does not detect extensions: `CREATE EXTENSION` is added to the migration by hand.
+- `gemini-embedding-2` merges plain strings into one vector; wrap each text in its own `Content`.
+- Vectors from different models cannot be compared: changing the model means indexing everything again.
+- Broken IPv6 made one request take 241 s (8 addresses × 30 s timeout); forcing IPv4 for Gemini brought it to under 1 s.
+- Search always returns the closest chunks, even for unrelated questions (0.55 vs about 0.7 for real matches), so M6 must allow "I don't know".
+
 ## End-of-project review topics (Project 01)
 - M0: `.venv` vs `uv.lock`; `uv run`; extras (`fastapi[standard]`); `.python-version`; `__pycache__`
 - M1: decorators (desugared form); how FastAPI picks path/query/body; response models; blocking calls in `async def`; uvicorn vs FastAPI (ASGI)
@@ -115,6 +131,9 @@
 - M4: multipart vs JSON; path traversal; magic bytes; foreign keys and `ON DELETE CASCADE`; keeping files and DB rows consistent
 
 ## Decisions log
+- **Gemini API for embeddings:** has a free tier, and the same key can serve M6. Free-tier content may be used by Google, so only sample documents.
+- **Indexing is separate from upload:** an API failure does not lose the upload, and older documents can be indexed or re-indexed.
+- **No vector index yet:** exact search is accurate and fast enough at this size; consider HNSW when there are many chunks.
 - **Text stored per page:** answers can cite page numbers, and listing documents does not load their text.
 - **PDFs on local disk for now:** simple for development; deployment (M10) will likely need object storage.
 - **Layered backend:** `routers/` (HTTP only) → `services/` (logic, no FastAPI imports) → `db/`; request/response models in `schemas/`. `main.py` only creates the app and includes routers.

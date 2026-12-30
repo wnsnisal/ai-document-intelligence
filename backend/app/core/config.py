@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     app_name: str = "AI Document Intelligence API"
     debug: bool = False
     database_url: str
+    gemini_api_key: SecretStr | None = None
     upload_dir: Path = BASE_DIR / "uploads"
     max_upload_size_mb: int = Field(default=20, gt=0)
 
