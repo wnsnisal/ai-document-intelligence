@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 2 — Config + Postgres in Docker + SQLAlchemy + Alembic
+**Current milestone:** 2b — SQLAlchemy engine, session, DB health check
 **Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
@@ -11,7 +11,7 @@
 |---|---|---|
 | 0 | Environment setup (uv, venv, git, GitHub) | ✅ Done |
 | 1 | FastAPI fundamentals (health/echo endpoints, decorators, Pydantic basics) | ✅ Done |
-| 2 | Config + Postgres in Docker + SQLAlchemy + Alembic | ⬜ |
+| 2 | Config + Postgres in Docker + SQLAlchemy + Alembic | 🟡 In progress (2a ✅, 2b next) |
 | 3 | Document CRUD API | ⬜ |
 | 4 | PDF upload + text extraction | ⬜ |
 | 5 | Chunking + embeddings + pgvector | ⬜ |
@@ -50,9 +50,29 @@
 - FastAPI silently ignores unknown query params: a name mismatch (`verbose` vs `excited`) gives wrong results with no error. Param names are the API contract.
 - Return annotation (`-> Model`) = response model: validates, filters, documents output.
 
+## Milestone 2a — Postgres in Docker + typed settings ✅
+
+- [x] `docker-compose.yml`: pgvector/pgvector:pg17, bound to 127.0.0.1, named volume, healthcheck
+- [x] `app/core/config.py`: pydantic-settings `Settings`, `.env` path anchored to `backend/`
+- [x] `.env` (ignored) + `.env.example` (committed); `debug` defaults to False
+- [x] Fail-fast verified: missing `DATABASE_URL` → ValidationError at import
+
+### Lessons learned
+- Secure defaults: defaults should be the safe production value; opt in to debug via `.env`.
+- Priority: real env var > `.env` > code default. `.env` changes need a server restart.
+- Postgres `POSTGRES_*` env vars only apply on first start of a volume.
+
+## Milestone 2b — SQLAlchemy engine, session, DB health check
+
+- [ ] Add `sqlalchemy`, `psycopg[binary]`, `alembic`
+- [ ] `app/db/session.py`: engine, `SessionLocal`, `get_db` dependency
+- [ ] `GET /health/db` → `{"database": "ok"}`; 503 when DB is down
+
 ## End-of-project review topics (Project 01)
 - M0: `.venv` vs `uv.lock`; `uv run`; extras (`fastapi[standard]`); `.python-version`; `__pycache__`
 - M1: decorators (desugared form); how FastAPI picks path/query/body; response models; blocking calls in `async def`; uvicorn vs FastAPI (ASGI)
+- M2a: port binding to 127.0.0.1; named volumes; fail-fast config; direct vs transitive deps; secure defaults
+- M2b: engine vs session; connection pooling; generator dependencies (`yield`); `def` vs `async def` with a sync driver; 503 vs 500
 
 ## Decisions log
 - **pgvector instead of a separate vector DB:** one database, SQL joins, transactions, fewer services.
