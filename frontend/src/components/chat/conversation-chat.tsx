@@ -61,7 +61,14 @@ export function ConversationChat({ conversationId }: { conversationId: number })
   return (
     <ChatLayout
       title={document.data?.title ?? conversation.data.title ?? "Chat"}
-      input={<ChatInput disabled={lastSend?.status === "pending"} onSend={ask} />}
+      input={
+        <ChatInput
+          disabled={lastSend?.status === "pending"}
+          // The first question was typed on the document page. Keep typing here.
+          autoFocus={lastSend !== undefined}
+          onSend={ask}
+        />
+      }
     >
       {messages.data.map((message) => (
         <ChatMessage key={message.id} message={message} />

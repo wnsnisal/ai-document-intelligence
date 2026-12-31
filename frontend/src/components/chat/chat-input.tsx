@@ -10,9 +10,11 @@ const MAX_LENGTH = 1000; // the same limit as the backend
 
 export function ChatInput({
   disabled,
+  autoFocus = false,
   onSend,
 }: {
   disabled: boolean;
+  autoFocus?: boolean;
   onSend: (question: string) => void;
 }) {
   const [text, setText] = useState("");
@@ -46,6 +48,7 @@ export function ChatInput({
         aria-label="Question"
         placeholder="Ask a question…"
         maxLength={MAX_LENGTH}
+        autoFocus={autoFocus}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={handleKeyDown}
