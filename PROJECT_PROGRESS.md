@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 8 — Testing with pytest
+**Current milestone:** 9 — Next.js frontend
 **Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
@@ -17,7 +17,7 @@
 | 5 | Chunking + embeddings + pgvector | ✅ Done |
 | 6 | Retrieval + LLM answering (RAG) | ✅ Done |
 | 7 | Conversation history | ✅ Done |
-| 8 | Testing with pytest | ⬜ |
+| 8 | Testing with pytest | ✅ Done |
 | 9 | Next.js frontend | ⬜ |
 | 10 | Hardening + deployment (frontend and backend deployed separately) | ⬜ |
 
@@ -145,6 +145,18 @@
 - Search cannot understand "them" or "it": rewrite the follow-up first, then search.
 - Save the question and the answer together, after the AI call succeeds, so a failure leaves no half-finished turn.
 - Messages keep a copy of their sources, because re-indexing replaces the chunks.
+
+## Milestone 8 — Testing with pytest ✅
+
+- [x] 74 tests: run `uv run pytest` in `backend/` with the database container running
+- [x] Separate `docintel_test` database, created and migrated automatically, emptied before each test
+- [x] Fake Gemini client: no network, API key or free-tier quota needed
+- [x] Checked by breaking the code in 18 ways: the tests caught every one
+
+### Lessons learned
+- Tests that pass do not prove they can fail: break the code on purpose to check them.
+- Use a real Postgres in tests (pgvector, cascades), but fake the paid or slow external API.
+- A fake cannot show real-API problems, such as the IPv6 timeout in M5: still try the real API after changing Gemini code.
 
 ## End-of-project review topics (Project 01)
 - M0: `.venv` vs `uv.lock`; `uv run`; extras (`fastapi[standard]`); `.python-version`; `__pycache__`
