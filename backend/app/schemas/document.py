@@ -36,6 +36,7 @@ class DocumentRead(BaseModel):
     original_filename: str | None
     file_size: int | None
     page_count: int | None
+    chunk_count: int = Field(description="0 means the document is not searchable yet")
     created_at: datetime
     updated_at: datetime
 

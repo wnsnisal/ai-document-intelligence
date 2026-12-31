@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.common import MAX_INT
+
 
 class IndexResult(BaseModel):
     document_id: int
@@ -12,7 +14,7 @@ class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=1000)
     limit: int = Field(default=5, ge=1, le=20)
     document_id: int | None = Field(
-        default=None, ge=1, le=2**31 - 1, description="Search only this document"
+        default=None, ge=1, le=MAX_INT, description="Search only this document"
     )
 
 

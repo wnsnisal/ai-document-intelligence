@@ -8,10 +8,13 @@ from functools import lru_cache
 import httpx
 from google import genai
 from google.genai import errors, types
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+TEXT_MODEL = "gemini-3.5-flash-lite"
 
 
 class AIServiceError(Exception):
@@ -47,3 +50,26 @@ def translate_errors() -> Generator[None]:
     except httpx.HTTPError as exc:
         logger.warning("Could not reach Gemini: %s", exc)
         raise AIServiceError("AI service is unreachable") from exc
+
+
+def generate_json[T: BaseModel](
+    prompt: str, system_instruction: str, schema: type[T]
+) -> T:
+    """Ask the text model for a reply in the shape of `schema`."""
+    client = get_client()
+    with translate_errors():
+        response = client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                response_mime_type="application/json",
+                response_schema=schema,
+            ),
+        )
+    try:
+        return schema.model_validate_json(response.text or "")
+    except ValidationError as exc:
+        # Empty or cut-off output, for example when a safety filter stops the reply.
+        logger.warning("Gemini returned an unusable reply: %s", exc)
+        raise AIServiceError("AI service returned an unexpected response") from exc

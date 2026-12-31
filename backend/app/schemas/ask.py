@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.common import MAX_INT
 from app.schemas.search import SearchResult
 
 
@@ -8,7 +9,7 @@ class AskRequest(BaseModel):
 
     question: str = Field(min_length=1, max_length=1000)
     document_id: int | None = Field(
-        default=None, ge=1, le=2**31 - 1, description="Use only this document"
+        default=None, ge=1, le=MAX_INT, description="Use only this document"
     )
 
 

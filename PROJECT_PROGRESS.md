@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 7 — Conversation history
+**Current milestone:** 8 — Testing with pytest
 **Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
@@ -16,7 +16,7 @@
 | 4 | PDF upload + text extraction | ✅ Done |
 | 5 | Chunking + embeddings + pgvector | ✅ Done |
 | 6 | Retrieval + LLM answering (RAG) | ✅ Done |
-| 7 | Conversation history | ⬜ |
+| 7 | Conversation history | ✅ Done |
 | 8 | Testing with pytest | ⬜ |
 | 9 | Next.js frontend | ⬜ |
 | 10 | Hardening + deployment (frontend and backend deployed separately) | ⬜ |
@@ -133,6 +133,19 @@
 - Check the model's source numbers in code: it can return numbers that do not exist.
 - Text inside a PDF is untrusted: the system instruction tells the model not to follow instructions found in sources. This lowers the risk but does not remove it.
 
+## Milestone 7 — Conversation history ✅
+
+- [x] `conversations` and `messages` tables; a conversation covers one document or all of them
+- [x] `POST/GET /conversations`, `GET/DELETE /conversations/{id}`, `GET/POST /conversations/{id}/messages`
+- [x] Follow-up questions are rewritten to make sense alone, using the last 6 messages
+- [x] Upload now indexes automatically; documents show `chunk_count` (0 = not searchable yet)
+- [x] Verified with the real API, including English and Sinhala follow-ups
+
+### Lessons learned
+- Search cannot understand "them" or "it": rewrite the follow-up first, then search.
+- Save the question and the answer together, after the AI call succeeds, so a failure leaves no half-finished turn.
+- Messages keep a copy of their sources, because re-indexing replaces the chunks.
+
 ## End-of-project review topics (Project 01)
 - M0: `.venv` vs `uv.lock`; `uv run`; extras (`fastapi[standard]`); `.python-version`; `__pycache__`
 - M1: decorators (desugared form); how FastAPI picks path/query/body; response models; blocking calls in `async def`; uvicorn vs FastAPI (ASGI)
@@ -145,7 +158,8 @@
 ## Decisions log
 - **An answer needs a valid source:** if the model says it found an answer but cites no real source, the API returns `found: false`.
 - **Gemini API for embeddings:** has a free tier, and the same key can serve M6. Free-tier content may be used by Google, so only sample documents.
-- **Indexing is separate from upload:** an API failure does not lose the upload, and older documents can be indexed or re-indexed.
+- **Upload indexes automatically (changed in M7):** a separate step was easy to forget. An API failure still does not lose the upload; `POST /documents/{id}/index` retries it. Every uploaded PDF is therefore sent to Gemini.
+- **Deleting a document deletes its conversations:** otherwise a chat about one document would become a chat about all of them.
 - **No vector index yet:** exact search is accurate and fast enough at this size; consider HNSW when there are many chunks.
 - **Text stored per page:** answers can cite page numbers, and listing documents does not load their text.
 - **PDFs on local disk for now:** simple for development; deployment (M10) will likely need object storage.

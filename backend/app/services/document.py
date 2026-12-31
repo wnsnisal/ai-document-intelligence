@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Sequence
 from pathlib import PurePath
 from typing import BinaryIO
@@ -8,7 +9,10 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models.document import Document, DocumentPage
 from app.schemas.document import DocumentCreate, DocumentUpdate
-from app.services import pdf, storage
+from app.services import pdf, search, storage
+from app.services.gemini import AIServiceError
+
+logger = logging.getLogger(__name__)
 
 
 class FileTooLargeError(Exception):
@@ -29,7 +33,9 @@ def create_document_from_pdf(
     title: str | None = None,
     description: str | None = None,
 ) -> Document:
-    """Extract the text, store the file, then save everything in one transaction.
+    """Extract the text, store the file, save everything, then index the text.
+
+    If only indexing fails, the document is kept with a `chunk_count` of 0.
 
     Raises `FileTooLargeError` or `pdf.InvalidPdfError` if the file cannot be used.
     """
@@ -54,6 +60,10 @@ def create_document_from_pdf(
         # Do not leave a file behind that no row points to.
         storage.delete_file(document.stored_filename)
         raise
+    try:
+        search.index_document(db, document)
+    except AIServiceError as exc:
+        logger.warning("Document %d was saved but not indexed: %s", document.id, exc)
     return document
 
 

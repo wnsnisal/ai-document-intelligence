@@ -1,8 +1,16 @@
 from datetime import datetime
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    select,
+)
+from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 
 from app.db.base import Base
 
@@ -63,3 +71,12 @@ class DocumentChunk(Base):
     page_number: Mapped[int]
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+
+
+# Counted by the database whenever a document is loaded. Zero: not searchable yet.
+Document.chunk_count = column_property(
+    select(func.count(DocumentChunk.id))
+    .where(DocumentChunk.document_id == Document.id)
+    .correlate_except(DocumentChunk)
+    .scalar_subquery()
+)

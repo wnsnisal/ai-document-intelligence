@@ -14,6 +14,7 @@ from fastapi import (
 
 from app.models.document import Document, DocumentPage
 from app.routers.dependencies import DbSession
+from app.schemas.common import MAX_INT
 from app.schemas.document import (
     DocumentCreate,
     DocumentPageRead,
@@ -27,8 +28,6 @@ from app.services.document import FileTooLargeError
 from app.services.gemini import AIServiceError
 from app.services.pdf import InvalidPdfError
 from app.services.search import NoTextToIndexError
-
-MAX_INT = 2**31 - 1  # largest value a Postgres INTEGER can hold
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -61,7 +60,10 @@ def upload_document(
     title: Annotated[str | None, Form(max_length=255)] = None,
     description: Annotated[str | None, Form(max_length=5000)] = None,
 ) -> Document:
-    """Create a document from a PDF. The title defaults to the file name."""
+    """Create a searchable document from a PDF. The title defaults to the file name.
+
+    If `chunk_count` is 0, indexing failed: call `POST /documents/{id}/index` later.
+    """
     try:
         return document_service.create_document_from_pdf(
             db,
