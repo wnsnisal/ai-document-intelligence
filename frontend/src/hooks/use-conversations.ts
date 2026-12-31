@@ -7,11 +7,16 @@ import {
 
 import {
   createConversation,
+  deleteConversation,
   getConversation,
+  listConversations,
   listMessages,
   sendMessage,
 } from "@/lib/api/conversations";
 
+import { usePagedQuery } from "./use-paged-query";
+
+export const CONVERSATIONS_KEY = ["conversations"];
 const SEND_KEY = ["send-message"];
 
 type SendInput = {
@@ -21,22 +26,35 @@ type SendInput = {
   messagesBefore: number;
 };
 
+/** All conversations, most recently used first. */
+export function useConversations() {
+  return usePagedQuery([...CONVERSATIONS_KEY, "list"], listConversations);
+}
+
 export function useConversation(id: number) {
   return useQuery({
-    queryKey: ["conversations", id],
+    queryKey: [...CONVERSATIONS_KEY, id],
     queryFn: ({ signal }) => getConversation(id, signal),
   });
 }
 
 export function useMessages(conversationId: number) {
   return useQuery({
-    queryKey: ["conversations", conversationId, "messages"],
+    queryKey: [...CONVERSATIONS_KEY, conversationId, "messages"],
     queryFn: ({ signal }) => listMessages(conversationId, signal),
   });
 }
 
 export function useCreateConversation() {
   return useMutation({ mutationFn: createConversation });
+}
+
+export function useDeleteConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteConversation,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY }),
+  });
 }
 
 export function useSendMessage() {
@@ -46,8 +64,8 @@ export function useSendMessage() {
     mutationFn: ({ conversationId, question }: SendInput) =>
       sendMessage(conversationId, question),
     // Returning the promise keeps the question pending until the saved messages load.
-    onSuccess: (_answer, { conversationId }) =>
-      queryClient.invalidateQueries({ queryKey: ["conversations", conversationId] }),
+    // The list changes too: this conversation moves to the top.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY }),
   });
 }
 

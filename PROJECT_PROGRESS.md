@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 9d — Sources and earlier chats in the UI
+**Current milestone:** 9e — Mobile, errors and tests in the UI
 **Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
@@ -18,7 +18,7 @@
 | 6 | Retrieval + LLM answering (RAG) | ✅ Done |
 | 7 | Conversation history | ✅ Done |
 | 8 | Testing with pytest | ✅ Done |
-| 9 | Next.js frontend | 🟡 In progress (9a ✅, 9b ✅, 9c ✅, 9d next) |
+| 9 | Next.js frontend | 🟡 In progress (9a–9d ✅, 9e next) |
 | 10 | Hardening + deployment (frontend and backend deployed separately) | ⬜ |
 
 ## Milestone 0 — Environment setup
@@ -163,7 +163,7 @@
 - [x] **9a** Project setup (Next.js 16, TypeScript 5, Tailwind 4, shadcn/ui), CORS, typed API client, document list
 - [x] **9b** Upload, delete (with confirmation), retry indexing
 - [x] **9c** Chat: `/documents/[id]` starts one, `/conversations/[id]` continues it
-- [ ] **9d** Sources and earlier chats
+- [x] **9d** Earlier chats in the sidebar, chat deletion, and page buttons that show the source text
 - [ ] **9e** Mobile, errors, tests
 
 ### Lessons learned
@@ -171,6 +171,7 @@
 - `npm run gen:api` creates TypeScript types from FastAPI; run it (with the backend running) after every API change.
 - After a change (upload, delete), invalidate the query: TanStack Query loads the list again, so the screen always shows what the backend has.
 - A question that is waiting for its answer lives in TanStack Query's mutation cache, not in the component, so it survives moving to another page and back.
+- After a delete, the old data is still in the cache: check for a 404 error before showing it.
 - TypeScript stays on version 5: `openapi-typescript` does not support 7 yet.
 
 ## End-of-project review topics (Project 01)

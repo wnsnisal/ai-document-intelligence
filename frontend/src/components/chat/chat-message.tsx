@@ -1,19 +1,14 @@
 import type { ReactNode } from "react";
 
+import { MessageSources } from "@/components/chat/message-sources";
 import type { Message } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 export function ChatMessage({ message }: { message: Message }) {
-  const pages = [...new Set(message.sources.map((source) => source.page_number))];
-
   return (
     <Bubble role={message.role}>
       {message.content}
-      {pages.length > 0 && (
-        <span className="mt-2 block text-xs text-muted-foreground">
-          {pages.length === 1 ? "Page" : "Pages"} {pages.join(", ")}
-        </span>
-      )}
+      {message.sources.length > 0 && <MessageSources sources={message.sources} />}
     </Bubble>
   );
 }

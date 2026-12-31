@@ -12,6 +12,10 @@ export class ApiError extends Error {
   }
 }
 
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404;
+}
+
 /** Response middleware: turn every failed request into an `ApiError`. */
 export function toApiError(error: unknown): never {
   // A cancelled request is not a failure, for example when the user leaves the page.

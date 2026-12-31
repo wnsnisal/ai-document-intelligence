@@ -1,3 +1,4 @@
+import { ConversationList } from "@/components/chat/conversation-list";
 import { DocumentList } from "@/components/documents/document-list";
 import { UploadButton } from "@/components/documents/upload-button";
 import {
@@ -21,6 +22,12 @@ export function AppSidebar() {
           <SidebarGroupLabel>Documents</SidebarGroupLabel>
           <SidebarGroupContent>
             <DocumentList />
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Chats</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <ConversationList />
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

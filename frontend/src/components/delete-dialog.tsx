@@ -12,26 +12,32 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useDeleteDocument } from "@/hooks/use-documents";
-import type { Document } from "@/lib/api/types";
 
-export function DeleteDocumentDialog({
-  document,
+/** Ask before deleting, then report the result. */
+export function DeleteDialog({
+  kind,
+  name,
+  consequence,
   open,
   onOpenChange,
+  isDeleting,
+  onDelete,
 }: {
-  document: Document;
+  kind: "document" | "chat";
+  name: string;
+  /** What will be lost, as a full sentence. */
+  consequence: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  isDeleting: boolean;
+  onDelete: () => Promise<void>;
 }) {
-  const remove = useDeleteDocument();
-
   async function handleDelete() {
     try {
-      await remove.mutateAsync(document.id);
-      toast.success(`"${document.title}" was deleted`);
+      await onDelete();
+      toast.success(`"${name}" was deleted`);
     } catch (error) {
-      toast.error(`Could not delete "${document.title}"`, {
+      toast.error(`Could not delete "${name}"`, {
         description: (error as Error).message,
       });
     }
@@ -42,20 +48,19 @@ export function DeleteDocumentDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this document?</AlertDialogTitle>
+          <AlertDialogTitle>Delete this {kind}?</AlertDialogTitle>
           <AlertDialogDescription className="wrap-anywhere">
-            &quot;{document.title}&quot; and all chats about it will be deleted. This
-            cannot be undone.
+            {consequence} This cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={remove.isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            disabled={remove.isPending}
+            disabled={isDeleting}
             onClick={handleDelete}
           >
-            {remove.isPending ? "Deleting…" : "Delete"}
+            {isDeleting ? "Deleting…" : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

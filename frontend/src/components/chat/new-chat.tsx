@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
 import { useCreateConversation, useSendMessage } from "@/hooks/use-conversations";
 import { useDocument } from "@/hooks/use-documents";
+import { isNotFound } from "@/lib/api/interceptors";
 
 /** The conversation is created with the first question, so none is saved empty. */
 export function NewChat({ documentId }: { documentId: number }) {
@@ -28,7 +29,8 @@ export function NewChat({ documentId }: { documentId: number }) {
   }
 
   if (document.isPending) return <Spinner className="m-auto" />;
-  if (!document.data) {
+  // After a delete, the old data is still in the cache: do not keep showing it.
+  if (!document.data || isNotFound(document.error)) {
     return (
       <LoadError
         title="Could not open the document"

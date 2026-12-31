@@ -1,28 +1,25 @@
 "use client";
 
-import { Ellipsis, FileText, RefreshCw, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { FileText, RefreshCw, Trash2 } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { DeleteDocumentDialog } from "@/components/documents/delete-document-dialog";
+import { DeleteDialog } from "@/components/delete-dialog";
+import { SidebarRow } from "@/components/sidebar-row";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useSidebar } from "@/components/ui/sidebar";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
-import { useIndexDocument } from "@/hooks/use-documents";
+import { useDeleteDocument, useIndexDocument } from "@/hooks/use-documents";
 import type { Document } from "@/lib/api/types";
 
 export function DocumentRow({ document }: { document: Document }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const index = useIndexDocument();
-  const { setOpenMobile } = useSidebar();
+  const remove = useDeleteDocument();
+  const router = useRouter();
+  const pathname = usePathname();
+  const href = `/documents/${document.id}`;
   // Without chunks, questions about this document find nothing.
   const notIndexed = document.chunk_count === 0;
 
@@ -36,63 +33,54 @@ export function DocumentRow({ document }: { document: Document }) {
     });
   }
 
+  async function handleDelete() {
+    await remove.mutateAsync(document.id);
+    if (pathname === href) router.push("/");
+  }
+
   return (
-    <li className="flex items-center gap-2 rounded-md hover:bg-sidebar-accent">
-      <Link
-        href={`/documents/${document.id}`}
-        className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pl-2"
-        onClick={() => setOpenMobile(false)}
-      >
-        <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="min-w-0">
-          <span className="block truncate text-sm" title={document.title}>
-            {document.title}
-          </span>
-          <span className="block text-xs text-muted-foreground">
-            {describePages(document)}
-          </span>
-        </span>
-      </Link>
-      {index.isPending ? (
-        <Spinner aria-label="Indexing" />
-      ) : (
-        notIndexed && <Badge variant="outline">Not indexed</Badge>
-      )}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Actions for ${document.title}`}
-            />
-          }
-        >
-          <Ellipsis aria-hidden />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto">
-          {/* A document without a file has no text to index. */}
-          {notIndexed && document.page_count !== null && (
-            <DropdownMenuItem disabled={index.isPending} onClick={handleRetry}>
-              <RefreshCw aria-hidden />
-              Retry indexing
+    <>
+      <SidebarRow
+        href={href}
+        icon={<FileText aria-hidden />}
+        title={document.title}
+        subtitle={describePages(document)}
+        status={
+          index.isPending ? (
+            <Spinner aria-label="Indexing" />
+          ) : (
+            notIndexed && <Badge variant="outline">Not indexed</Badge>
+          )
+        }
+        menuItems={
+          <>
+            {/* A document without a file has no text to index. */}
+            {notIndexed && document.page_count !== null && (
+              <DropdownMenuItem disabled={index.isPending} onClick={handleRetry}>
+                <RefreshCw aria-hidden />
+                Retry indexing
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setConfirmingDelete(true)}
+            >
+              <Trash2 aria-hidden />
+              Delete
             </DropdownMenuItem>
-          )}
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => setConfirmingDelete(true)}
-          >
-            <Trash2 aria-hidden />
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <DeleteDocumentDialog
-        document={document}
+          </>
+        }
+      />
+      <DeleteDialog
+        kind="document"
+        name={document.title}
+        consequence={`"${document.title}" and all chats about it will be deleted.`}
         open={confirmingDelete}
         onOpenChange={setConfirmingDelete}
+        isDeleting={remove.isPending}
+        onDelete={handleDelete}
       />
-    </li>
+    </>
   );
 }
 

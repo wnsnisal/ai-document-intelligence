@@ -16,6 +16,7 @@ import {
   useSendMessage,
 } from "@/hooks/use-conversations";
 import { useDocument } from "@/hooks/use-documents";
+import { isNotFound } from "@/lib/api/interceptors";
 
 export function ConversationChat({ conversationId }: { conversationId: number }) {
   const conversation = useConversation(conversationId);
@@ -43,11 +44,12 @@ export function ConversationChat({ conversationId }: { conversationId: number })
   if (messages.isPending || conversation.isPending) {
     return <Spinner className="m-auto" />;
   }
-  if (!messages.data || !conversation.data) {
+  // After a delete, the old data is still in the cache: do not keep showing it.
+  if (!messages.data || !conversation.data || isNotFound(conversation.error)) {
     return (
       <LoadError
         title="Could not open the chat"
-        error={messages.error ?? conversation.error}
+        error={conversation.error ?? messages.error}
         onRetry={() => {
           messages.refetch();
           conversation.refetch();

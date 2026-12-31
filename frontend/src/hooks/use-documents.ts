@@ -1,5 +1,4 @@
 import {
-  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -13,21 +12,14 @@ import {
   uploadDocument,
 } from "@/lib/api/documents";
 
-const PAGE_SIZE = 50;
+import { CONVERSATIONS_KEY } from "./use-conversations";
+import { usePagedQuery } from "./use-paged-query";
+
 const DOCUMENTS_KEY = ["documents"];
 
 /** All documents, newest first, loaded page by page. */
 export function useDocuments() {
-  return useInfiniteQuery({
-    queryKey: DOCUMENTS_KEY,
-    queryFn: ({ pageParam, signal }) =>
-      listDocuments({ limit: PAGE_SIZE, offset: pageParam }, signal),
-    initialPageParam: 0,
-    // A full page means there may be more.
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.length === PAGE_SIZE ? pages.length * PAGE_SIZE : undefined,
-    select: (data) => data.pages.flat(),
-  });
+  return usePagedQuery(DOCUMENTS_KEY, listDocuments);
 }
 
 /** One document. Pass null when there is none to load. */
@@ -59,6 +51,11 @@ function useDocumentMutation<Input, Result>(
   return useMutation({
     mutationFn: (input: Input) => mutationFn(input),
     // Also after an error: the document may have been deleted in another tab.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: DOCUMENTS_KEY }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: DOCUMENTS_KEY }),
+        // Deleting a document deletes its conversations.
+        queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY }),
+      ]),
   });
 }

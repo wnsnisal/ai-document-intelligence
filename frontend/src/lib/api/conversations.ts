@@ -10,6 +10,19 @@ export async function createConversation(documentId: number): Promise<Conversati
   return data;
 }
 
+/** Most recently used first. */
+export async function listConversations(
+  params: { limit: number; offset: number },
+  signal?: AbortSignal,
+): Promise<Conversation[]> {
+  const { data } = await api.get<Conversation[]>("/conversations", { params, signal });
+  return data;
+}
+
+export async function deleteConversation(id: number): Promise<void> {
+  await api.delete(`/conversations/${id}`);
+}
+
 export async function getConversation(
   id: number,
   signal?: AbortSignal,
