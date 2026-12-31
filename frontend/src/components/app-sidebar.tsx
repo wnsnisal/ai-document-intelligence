@@ -1,4 +1,5 @@
 import { DocumentList } from "@/components/documents/document-list";
+import { UploadButton } from "@/components/documents/upload-button";
 import {
   Sidebar,
   SidebarContent,
@@ -11,8 +12,9 @@ import {
 export function AppSidebar() {
   return (
     <Sidebar>
-      <SidebarHeader className="px-4 py-3 font-semibold">
-        Document Intelligence
+      <SidebarHeader className="gap-3 px-4 py-3">
+        <p className="font-semibold">Document Intelligence</p>
+        <UploadButton />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
