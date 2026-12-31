@@ -1,7 +1,7 @@
 "use client";
 
 import { DocumentRow } from "@/components/documents/document-row";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDocuments } from "@/hooks/use-documents";
@@ -21,15 +21,11 @@ export function DocumentList() {
 
   if (!documents.data) {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>Could not load documents</AlertTitle>
-        <AlertDescription className="space-y-2">
-          <p>{documents.error?.message}</p>
-          <Button size="sm" variant="outline" onClick={() => documents.refetch()}>
-            Try again
-          </Button>
-        </AlertDescription>
-      </Alert>
+      <LoadError
+        title="Could not load documents"
+        error={documents.error}
+        onRetry={documents.refetch}
+      />
     );
   }
 

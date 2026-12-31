@@ -1,11 +1,13 @@
 import {
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 
 import {
   deleteDocument,
+  getDocument,
   indexDocument,
   listDocuments,
   uploadDocument,
@@ -28,6 +30,15 @@ export function useDocuments() {
   });
 }
 
+/** One document. Pass null when there is none to load. */
+export function useDocument(id: number | null) {
+  return useQuery({
+    queryKey: [...DOCUMENTS_KEY, id],
+    queryFn: ({ signal }) => getDocument(id!, signal),
+    enabled: id !== null,
+  });
+}
+
 export function useUploadDocument() {
   return useDocumentMutation(uploadDocument);
 }
@@ -40,7 +51,7 @@ export function useDeleteDocument() {
   return useDocumentMutation(deleteDocument);
 }
 
-/** A change to the documents. The list is loaded again afterwards. */
+/** A change to the documents. Everything about documents is loaded again afterwards. */
 function useDocumentMutation<Input, Result>(
   mutationFn: (input: Input) => Promise<Result>,
 ) {

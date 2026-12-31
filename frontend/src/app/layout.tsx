@@ -21,11 +21,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Providers>
           <AppSidebar />
-          <SidebarInset>
+          {/* Fixed height: long chats scroll inside, so the input stays visible. */}
+          <SidebarInset className="h-svh min-w-0">
             <header className="p-2">
               <SidebarTrigger />
             </header>
-            {children}
+            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
           </SidebarInset>
         </Providers>
       </body>

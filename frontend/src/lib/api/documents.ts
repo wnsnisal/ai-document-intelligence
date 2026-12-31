@@ -9,6 +9,14 @@ export async function listDocuments(
   return data;
 }
 
+export async function getDocument(
+  id: number,
+  signal?: AbortSignal,
+): Promise<Document> {
+  const { data } = await api.get<Document>(`/documents/${id}`, { signal });
+  return data;
+}
+
 /** Save a PDF and index it. `chunk_count` is 0 when only the indexing failed. */
 export async function uploadDocument(file: File): Promise<Document> {
   const form = new FormData();

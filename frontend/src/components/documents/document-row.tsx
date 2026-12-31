@@ -1,6 +1,7 @@
 "use client";
 
 import { Ellipsis, FileText, RefreshCw, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useSidebar } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 import { useIndexDocument } from "@/hooks/use-documents";
 import type { Document } from "@/lib/api/types";
@@ -20,6 +22,7 @@ import type { Document } from "@/lib/api/types";
 export function DocumentRow({ document }: { document: Document }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const index = useIndexDocument();
+  const { setOpenMobile } = useSidebar();
   // Without chunks, questions about this document find nothing.
   const notIndexed = document.chunk_count === 0;
 
@@ -34,14 +37,22 @@ export function DocumentRow({ document }: { document: Document }) {
   }
 
   return (
-    <li className="flex items-center gap-2 rounded-md py-1.5 pl-2">
-      <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm" title={document.title}>
-          {document.title}
-        </p>
-        <p className="text-xs text-muted-foreground">{describePages(document)}</p>
-      </div>
+    <li className="flex items-center gap-2 rounded-md hover:bg-sidebar-accent">
+      <Link
+        href={`/documents/${document.id}`}
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pl-2"
+        onClick={() => setOpenMobile(false)}
+      >
+        <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="min-w-0">
+          <span className="block truncate text-sm" title={document.title}>
+            {document.title}
+          </span>
+          <span className="block text-xs text-muted-foreground">
+            {describePages(document)}
+          </span>
+        </span>
+      </Link>
       {index.isPending ? (
         <Spinner aria-label="Indexing" />
       ) : (

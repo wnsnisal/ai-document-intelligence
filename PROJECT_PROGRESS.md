@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 9c — Chat in the UI
+**Current milestone:** 9d — Sources and earlier chats in the UI
 **Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
@@ -18,7 +18,7 @@
 | 6 | Retrieval + LLM answering (RAG) | ✅ Done |
 | 7 | Conversation history | ✅ Done |
 | 8 | Testing with pytest | ✅ Done |
-| 9 | Next.js frontend | 🟡 In progress (9a ✅, 9b ✅, 9c next) |
+| 9 | Next.js frontend | 🟡 In progress (9a ✅, 9b ✅, 9c ✅, 9d next) |
 | 10 | Hardening + deployment (frontend and backend deployed separately) | ⬜ |
 
 ## Milestone 0 — Environment setup
@@ -162,7 +162,7 @@
 
 - [x] **9a** Project setup (Next.js 16, TypeScript 5, Tailwind 4, shadcn/ui), CORS, typed API client, document list
 - [x] **9b** Upload, delete (with confirmation), retry indexing
-- [ ] **9c** Chat
+- [x] **9c** Chat: `/documents/[id]` starts one, `/conversations/[id]` continues it
 - [ ] **9d** Sources and earlier chats
 - [ ] **9e** Mobile, errors, tests
 
@@ -170,6 +170,7 @@
 - CORS is enforced by the browser, not the server: curl works even when the browser is blocked.
 - `npm run gen:api` creates TypeScript types from FastAPI; run it (with the backend running) after every API change.
 - After a change (upload, delete), invalidate the query: TanStack Query loads the list again, so the screen always shows what the backend has.
+- A question that is waiting for its answer lives in TanStack Query's mutation cache, not in the component, so it survives moving to another page and back.
 - TypeScript stays on version 5: `openapi-typescript` does not support 7 yet.
 
 ## End-of-project review topics (Project 01)
@@ -182,6 +183,7 @@
 - M4: multipart vs JSON; path traversal; magic bytes; foreign keys and `ON DELETE CASCADE`; keeping files and DB rows consistent
 
 ## Decisions log
+- **A conversation is created with its first question:** opening a document does not leave empty chats in the database.
 - **Frontend layers:** component → hook (TanStack Query) → API function → axios client. Components never send requests directly.
 - **axios with a response interceptor:** one place turns every failed request into an `ApiError` with a readable message. Response types come from FastAPI, but unlike with `openapi-fetch`, URLs and parameters are written by hand and not checked against the API.
 - **shadcn/ui:** the component code lives in `frontend/src/components/ui/`, so it can be changed freely.
