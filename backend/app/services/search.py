@@ -14,7 +14,7 @@ def index_document(db: Session, document: Document) -> int:
     """Chunk and embed a document, replacing any earlier chunks.
 
     Returns the number of chunks. Raises `NoTextToIndexError` or
-    `embedding.EmbeddingError`; the earlier chunks are kept in both cases.
+    `gemini.AIServiceError`; the earlier chunks are kept in both cases.
     """
     pages = db.scalars(
         select(DocumentPage)

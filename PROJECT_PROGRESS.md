@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 6 — Retrieval + LLM answering (RAG)
+**Current milestone:** 7 — Conversation history
 **Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
@@ -15,7 +15,7 @@
 | 3 | Document CRUD API | ✅ Done |
 | 4 | PDF upload + text extraction | ✅ Done |
 | 5 | Chunking + embeddings + pgvector | ✅ Done |
-| 6 | Retrieval + LLM answering (RAG) | ⬜ |
+| 6 | Retrieval + LLM answering (RAG) | ✅ Done |
 | 7 | Conversation history | ⬜ |
 | 8 | Testing with pytest | ⬜ |
 | 9 | Next.js frontend | ⬜ |
@@ -121,6 +121,18 @@
 - Broken IPv6 made one request take 241 s (8 addresses × 30 s timeout); forcing IPv4 for Gemini brought it to under 1 s.
 - Search always returns the closest chunks, even for unrelated questions (0.55 vs about 0.7 for real matches), so M6 must allow "I don't know".
 
+## Milestone 6 — Retrieval + LLM answering (RAG) ✅
+
+- [x] `POST /ask`: `answer`, `found`, and the `sources` used (document, page, text)
+- [x] `answering.py`: top 5 chunks → prompt → `gemini-3.5-flash-lite` → structured JSON
+- [x] `gemini.py`: client and error handling shared by embeddings and answers
+- [x] Verified with the real API: English and Sinhala answers, two-page answers, "not in the documents", a prompt injection attempt
+
+### Lessons learned
+- Structured output (a Pydantic schema) gives fields the code can check, instead of free text to parse.
+- Check the model's source numbers in code: it can return numbers that do not exist.
+- Text inside a PDF is untrusted: the system instruction tells the model not to follow instructions found in sources. This lowers the risk but does not remove it.
+
 ## End-of-project review topics (Project 01)
 - M0: `.venv` vs `uv.lock`; `uv run`; extras (`fastapi[standard]`); `.python-version`; `__pycache__`
 - M1: decorators (desugared form); how FastAPI picks path/query/body; response models; blocking calls in `async def`; uvicorn vs FastAPI (ASGI)
@@ -131,6 +143,7 @@
 - M4: multipart vs JSON; path traversal; magic bytes; foreign keys and `ON DELETE CASCADE`; keeping files and DB rows consistent
 
 ## Decisions log
+- **An answer needs a valid source:** if the model says it found an answer but cites no real source, the API returns `found: false`.
 - **Gemini API for embeddings:** has a free tier, and the same key can serve M6. Free-tier content may be used by Google, so only sample documents.
 - **Indexing is separate from upload:** an API failure does not lose the upload, and older documents can be indexed or re-indexed.
 - **No vector index yet:** exact search is accurate and fast enough at this size; consider HNSW when there are many chunks.

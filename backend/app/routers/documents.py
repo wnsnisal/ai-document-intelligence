@@ -24,7 +24,7 @@ from app.schemas.search import IndexResult
 from app.services import document as document_service
 from app.services import search as search_service
 from app.services.document import FileTooLargeError
-from app.services.embedding import EmbeddingError
+from app.services.gemini import AIServiceError
 from app.services.pdf import InvalidPdfError
 from app.services.search import NoTextToIndexError
 
@@ -114,7 +114,7 @@ def index_document(document: ExistingDocument, db: DbSession) -> IndexResult:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
-    except EmbeddingError as exc:
+    except AIServiceError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
         ) from exc

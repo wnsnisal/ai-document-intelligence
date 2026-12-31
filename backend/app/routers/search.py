@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException, status
 from app.routers.dependencies import DbSession
 from app.schemas.search import SearchRequest, SearchResult
 from app.services import search as search_service
-from app.services.embedding import EmbeddingError
+from app.services.gemini import AIServiceError
 
 router = APIRouter(prefix="/search", tags=["search"])
 
@@ -15,7 +15,7 @@ def search(payload: SearchRequest, db: DbSession) -> list[SearchResult]:
         return search_service.search_chunks(
             db, payload.query, payload.limit, payload.document_id
         )
-    except EmbeddingError as exc:
+    except AIServiceError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
         ) from exc
