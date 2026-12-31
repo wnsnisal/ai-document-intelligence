@@ -1,7 +1,7 @@
 # Project Progress — AI Document Intelligence
 
 ## Status
-**Current milestone:** 9 — Next.js frontend
+**Current milestone:** 9b — Upload, delete and retry indexing in the UI
 **Learning approach:** no per-milestone quizzes; one combined concept review at the end of each project.
 **Repo:** https://github.com/wnsnisal/ai-document-intelligence
 
@@ -18,7 +18,7 @@
 | 6 | Retrieval + LLM answering (RAG) | ✅ Done |
 | 7 | Conversation history | ✅ Done |
 | 8 | Testing with pytest | ✅ Done |
-| 9 | Next.js frontend | ⬜ |
+| 9 | Next.js frontend | 🟡 In progress (9a ✅, 9b next) |
 | 10 | Hardening + deployment (frontend and backend deployed separately) | ⬜ |
 
 ## Milestone 0 — Environment setup
@@ -158,6 +158,19 @@
 - Use a real Postgres in tests (pgvector, cascades), but fake the paid or slow external API.
 - A fake cannot show real-API problems, such as the IPv6 timeout in M5: still try the real API after changing Gemini code.
 
+## Milestone 9 — Next.js frontend
+
+- [x] **9a** Project setup (Next.js 16, TypeScript 5, Tailwind 4, shadcn/ui), CORS, typed API client, document list
+- [ ] **9b** Upload, delete, retry indexing
+- [ ] **9c** Chat
+- [ ] **9d** Sources and earlier chats
+- [ ] **9e** Mobile, errors, tests
+
+### Lessons learned
+- CORS is enforced by the browser, not the server: curl works even when the browser is blocked.
+- `npm run gen:api` creates TypeScript types from FastAPI; run it (with the backend running) after every API change.
+- TypeScript stays on version 5: `openapi-typescript` does not support 7 yet.
+
 ## End-of-project review topics (Project 01)
 - M0: `.venv` vs `uv.lock`; `uv run`; extras (`fastapi[standard]`); `.python-version`; `__pycache__`
 - M1: decorators (desugared form); how FastAPI picks path/query/body; response models; blocking calls in `async def`; uvicorn vs FastAPI (ASGI)
@@ -168,6 +181,10 @@
 - M4: multipart vs JSON; path traversal; magic bytes; foreign keys and `ON DELETE CASCADE`; keeping files and DB rows consistent
 
 ## Decisions log
+- **Frontend layers:** component → hook (TanStack Query) → API function → axios client. Components never send requests directly.
+- **axios with a response interceptor:** one place turns every failed request into an `ApiError` with a readable message. Response types come from FastAPI, but unlike with `openapi-fetch`, URLs and parameters are written by hand and not checked against the API.
+- **shadcn/ui:** the component code lives in `frontend/src/components/ui/`, so it can be changed freely.
+- **The browser calls FastAPI directly (CORS):** simpler than a proxy through Next.js, and slow answers do not depend on a proxy timeout.
 - **An answer needs a valid source:** if the model says it found an answer but cites no real source, the API returns `found: false`.
 - **Gemini API for embeddings:** has a free tier, and the same key can serve M6. Free-tier content may be used by Google, so only sample documents.
 - **Upload indexes automatically (changed in M7):** a separate step was easy to forget. An API failure still does not lose the upload; `POST /documents/{id}/index` retries it. Every uploaded PDF is therefore sent to Gemini.
